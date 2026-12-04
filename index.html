@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f4" />
+    <meta name="description" content="交通總管：比較返鄉交通費用、時間與接駁路線。" />
+    <title>交通總管｜返鄉路線規劃</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳至主要內容</a>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="交通總管首頁">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>交通總管</strong><small>TRIP PLANNER</small></span>
+      </a>
+      <nav class="top-nav" aria-label="主要導覽">
+        <a class="nav-link is-active" href="#planner">規劃行程</a>
+        <button class="nav-link" id="open-favorites" type="button">常用路線 <span class="nav-count" id="favorite-count">0</span></button>
+      </nav>
+      <div class="header-actions">
+        <span class="demo-pill"><span class="status-dot"></span>示範模式</span>
+        <button class="account-button" id="account-button" type="button" aria-haspopup="dialog">
+          <span class="avatar" id="account-avatar">訪</span><span id="account-label">登入</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span>回家的路，先算清楚</p>
+          <h1>把每一段路，<br /><em>安排得剛剛好。</em></h1>
+          <p class="hero-text">比較票價、時間與接駁方式，找到最適合你的返鄉選擇。</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="route-orbit orbit-one"></div><div class="route-orbit orbit-two"></div>
+          <span class="orbit-point point-a">TPE</span><span class="orbit-point point-b">KHH</span>
+          <div class="hero-ticket"><span class="ticket-label">YOUR NEXT TRIP</span><strong>回家路線<br />一目了然</strong><span class="ticket-route"><i></i> 返鄉規劃</span></div>
+        </div>
+      </section>
+
+      <div class="demo-notice" role="status">
+        <span class="notice-icon" aria-hidden="true">i</span>
+        <p><strong>前端示範版</strong>　目前使用模擬班次與票價，不代表即時資訊，請勿作為實際搭乘依據。</p>
+        <button class="notice-close" id="dismiss-notice" type="button" aria-label="關閉提示">×</button>
+      </div>
+
+      <section class="workspace" id="planner" aria-label="行程規劃與搜尋結果">
+        <aside class="planner-card">
+          <div class="section-heading planner-heading">
+            <div><p class="eyebrow small">PLAN YOUR JOURNEY</p><h2>行程條件</h2></div>
+            <span class="step-number">01</span>
+          </div>
+          <form id="search-form" novalidate>
+            <div class="trip-mode" role="group" aria-label="行程方向">
+              <button class="mode-option is-selected" id="one-way-mode" type="button" aria-pressed="true">單程</button>
+              <button class="mode-option" id="round-trip-mode" type="button" aria-pressed="false">來回</button>
+            </div>
+
+            <div class="leg-block">
+              <div class="leg-title"><span class="leg-dot outbound-dot"></span><strong>去程</strong><span class="leg-caption">OUTBOUND</span></div>
+              <div class="location-stack">
+                <label class="field location-field"><span>出發地</span><input id="origin" name="origin" list="city-options" autocomplete="off" value="台北" required aria-describedby="form-error" /><span class="location-pin origin-pin" aria-hidden="true"></span></label>
+                <button class="swap-button" id="swap-locations" type="button" aria-label="交換出發地與目的地">↕</button>
+                <label class="field location-field"><span>目的地</span><input id="destination" name="destination" list="city-options" autocomplete="off" value="高雄" required aria-describedby="form-error" /><span class="location-pin destination-pin" aria-hidden="true"></span></label>
+              </div>
+              <datalist id="city-options"><option value="台北"></option><option value="新北"></option><option value="桃園"></option><option value="新竹"></option><option value="台中"></option><option value="嘉義"></option><option value="台南"></option><option value="高雄"></option></datalist>
+              <div class="field-row">
+                <label class="field"><span>出發日期</span><input id="outbound-date" name="outboundDate" type="date" required /></label>
+                <label class="field"><span>希望出發</span><input id="outbound-time" name="outboundTime" type="time" value="08:00" required /></label>
+              </div>
+              <label class="field"><span>可接受時段</span><select id="outbound-period" name="outboundPeriod"><option value="any">不限時段</option><option value="morning">上午 06:00–12:00</option><option value="afternoon">下午 12:00–18:00</option><option value="evening">晚上 18:00–23:00</option></select></label>
+            </div>
+
+            <div class="return-toggle-row">
+              <label class="switch-label" for="return-enabled"><span class="switch"><input id="return-enabled" type="checkbox" /><span class="switch-track"></span></span><span>加入回程</span></label>
+              <span class="field-hint">可設定不同起訖地</span>
+            </div>
+            <div class="leg-block return-block" id="return-block" hidden>
+              <div class="leg-title"><span class="leg-dot return-dot"></span><strong>回程</strong><span class="leg-caption">RETURN</span></div>
+              <div class="location-stack">
+                <label class="field location-field"><span>出發地</span><input id="return-origin" name="returnOrigin" list="city-options" autocomplete="off" value="高雄" /></label>
+                <button class="swap-button return-swap" id="swap-return-locations" type="button" aria-label="交換回程出發地與目的地">↕</button>
+                <label class="field location-field"><span>目的地</span><input id="return-destination" name="returnDestination" list="city-options" autocomplete="off" value="台北" /></label>
+              </div>
+              <div class="field-row">
+                <label class="field"><span>回程日期</span><input id="return-date" name="returnDate" type="date" /></label>
+                <label class="field"><span>希望出發</span><input id="return-time" name="returnTime" type="time" value="17:00" /></label>
+              </div>
+              <label class="field"><span>可接受時段</span><select id="return-period" name="returnPeriod"><option value="any">不限時段</option><option value="morning">上午 06:00–12:00</option><option value="afternoon">下午 12:00–18:00</option><option value="evening" selected>晚上 18:00–23:00</option></select></label>
+            </div>
+
+            <div class="field-row compact-row">
+              <label class="field"><span>旅客人數</span><span class="number-control"><button type="button" data-step="-1" aria-label="減少旅客">−</button><input id="passenger-count" type="number" min="1" max="9" value="1" /><button type="button" data-step="1" aria-label="增加旅客">＋</button></span></label>
+              <div class="student-option"><span class="field-label">學生優惠</span><label class="switch-label" for="student-discount"><span class="switch"><input id="student-discount" type="checkbox" /><span class="switch-track"></span></span><span>納入比較</span></label></div>
+            </div>
+
+            <details class="advanced-settings" open>
+              <summary><span>排序偏好與限制</span><span class="summary-mark">−</span></summary>
+              <div class="advanced-content">
+                <div class="preference-header"><span>優先順序</span><label class="equal-toggle"><input id="equal-preference" type="checkbox" /><span>同等重要</span></label></div>
+                <div class="preference-selects">
+                  <label class="rank-field"><span>1</span><select id="rank-first" aria-label="第一順位"><option value="cost">費用</option><option value="time">時間</option><option value="convenience">便利度</option></select></label>
+                  <label class="rank-field"><span>2</span><select id="rank-second" aria-label="第二順位"><option value="time">時間</option><option value="cost">費用</option><option value="convenience">便利度</option></select></label>
+                  <label class="rank-field"><span>3</span><select id="rank-third" aria-label="第三順位"><option value="convenience">便利度</option><option value="cost">費用</option><option value="time">時間</option></select></label>
+                </div>
+                <p class="weight-hint" id="weight-hint">預設權重：60%・30%・10%</p>
+                <div class="constraints-grid">
+                  <label class="field"><span>最高總預算 <small>NT$</small></span><input id="max-budget" type="number" min="0" placeholder="不限" /></label>
+                  <label class="field"><span>最多轉乘 <small>次</small></span><input id="max-transfers" type="number" min="0" placeholder="不限" /></label>
+                  <label class="field"><span>最長步行 <small>公尺</small></span><input id="max-walk" type="number" min="0" placeholder="不限" /></label>
+                  <label class="field"><span>最晚抵達</span><input id="latest-arrival" type="time" /></label>
+                </div>
+              </div>
+            </details>
+            <p class="form-error" id="form-error" role="alert" aria-live="polite"></p>
+            <button class="search-button" id="search-button" type="submit"><span>搜尋可行路線</span><span aria-hidden="true">→</span></button>
+            <p class="privacy-note"><span aria-hidden="true">⌑</span>訪客可直接查詢；只有收藏路線需要登入</p>
+          </form>
+        </aside>
+
+        <section class="results-panel" aria-live="polite" aria-busy="false">
+          <div class="results-topline">
+            <div><p class="eyebrow small">COMPARE YOUR OPTIONS</p><h2 id="results-title">挑一條適合你的路</h2></div>
+            <span class="result-count" id="result-count">尚未搜尋</span>
+          </div>
+          <div class="results-intro" id="results-intro">
+            <div class="intro-art" aria-hidden="true"><div class="intro-route"><span></span><i></i><span></span></div><div class="intro-landmark landmark-one"></div><div class="intro-landmark landmark-two"></div></div>
+            <h3>下一趟旅程，從這裡開始</h3>
+            <p>設定起訖地與偏好，我們會依費用、時間及轉乘方式整理選項。</p>
+            <div class="sample-route-chips"><span>熱門示範路線</span><button type="button" data-route="台北|高雄">台北 → 高雄</button><button type="button" data-route="台北|台中">台北 → 台中</button><button type="button" data-route="台中|台南">台中 → 台南</button></div>
+          </div>
+          <div class="results-content" id="results-content" hidden>
+            <div class="query-summary" id="query-summary"></div>
+            <div class="provider-status" id="provider-status"></div>
+            <div class="sort-tabs" role="group" aria-label="結果排序">
+              <button class="sort-tab is-active" type="button" data-sort="recommended">綜合推薦</button>
+              <button class="sort-tab" type="button" data-sort="price">最低價</button>
+              <button class="sort-tab" type="button" data-sort="fastest">最快</button>
+            </div>
+            <div class="result-list" id="result-list"></div>
+          </div>
+          <div class="loading-state" id="loading-state" hidden><span class="loader"></span><strong>正在整理模擬班次</strong><span>比對票價、時間與接駁組合</span></div>
+          <div class="empty-state" id="empty-state" hidden></div>
+        </section>
+      </section>
+      <footer class="site-footer"><span>交通總管</span><span>規劃更順，回家更安心。</span><a href="#top">回到頁首 ↑</a></footer>
+    </main>
+
+    <dialog class="app-dialog detail-dialog" id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-head"><div><p class="eyebrow small">ITINERARY DETAILS</p><h2 id="detail-title">路線明細</h2></div><button class="icon-close" type="button" data-close-dialog aria-label="關閉">×</button></div><div id="detail-content"></div></dialog>
+
+    <dialog class="app-dialog auth-dialog" id="auth-dialog" aria-labelledby="auth-title"><div class="dialog-head"><div><p class="eyebrow small">YOUR SAVED ROUTES</p><h2 id="auth-title">登入交通總管</h2></div><button class="icon-close" type="button" data-close-dialog aria-label="關閉">×</button></div><p class="dialog-description">登入後可保存常用路線。查詢功能仍可直接使用。</p><button class="google-button" id="google-sign-in" type="button"><span class="google-g" aria-hidden="true">G</span>以 Google 帳號繼續 <small>示範</small></button><div class="divider"><span>或使用電子郵件</span></div>
+      <form id="auth-form" novalidate><label class="field"><span>電子郵件</span><input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com" required /></label><label class="field password-field"><span>密碼</span><input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="至少 6 個字元" required /></label><p class="auth-error" id="auth-error" role="alert"></p><button class="search-button auth-submit" id="auth-submit" type="submit">登入示範帳號</button></form>
+      <div class="auth-footer"><button id="toggle-auth-mode" type="button">建立示範帳號</button><button id="reset-password" type="button">忘記密碼？</button></div><p class="mock-caption">此為前端模擬登入，不會連線 Firebase，也不會保存你的密碼。</p>
+    </dialog>
+
+    <dialog class="app-dialog favorites-dialog" id="favorites-dialog" aria-labelledby="favorites-title"><div class="dialog-head"><div><p class="eyebrow small">YOUR SHORTLIST</p><h2 id="favorites-title">常用路線</h2></div><button class="icon-close" type="button" data-close-dialog aria-label="關閉">×</button></div><div id="favorites-content"></div></dialog>
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
