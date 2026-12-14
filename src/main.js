@@ -1,7 +1,8 @@
 import { applyConstraintsAndRank, createQuery, formatClock, formatCurrency, formatDuration, formatLegDate } from "./domain/itinerary.js";
 import { searchTransitOptions } from "./services/mockTransitService.js";
 import { deleteUserFavorites, deleteFavorite, listFavorites, renameFavorite, saveFavorite } from "./services/favoritesRepository.js";
-import { getCurrentUser, sendPasswordResetDemo, signInWithEmail, signInWithGoogleDemo, signOut } from "./services/mockAuthService.js";
+import { getCurrentUser, sendPasswordResetDemo, signInWithEmail, signOut } from "./services/mockAuthService.js";
+import { observeFirebaseAuth, signInWithGoogle } from "./services/firebaseAuthService.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -68,6 +69,7 @@ const state = {
   visibleRoutes: [],
   rejected: [],
   providerStatuses: [],
+  googleEstimate: null,
   editingFavoriteId: null,
   pendingFavoriteRouteId: null,
   busy: false,
@@ -241,6 +243,17 @@ function renderProviderStatus() {
     <div class="provider-tags">${state.providerStatuses.map((item) => `<span class="provider-tag ${item.status === "demo" ? "is-demo" : "is-missing"}" title="${escapeHtml(item.mode)}：${escapeHtml(item.label)}">${escapeHtml(item.mode)}</span>`).join("")}</div></div>`;
 }
 
+function renderGoogleEstimate() {
+  const previous = document.querySelector("#google-estimate");
+  if (!previous) return;
+  if (!state.googleEstimate?.available) {
+    previous.hidden = true;
+    return;
+  }
+  previous.hidden = false;
+  previous.innerHTML = `<strong>Google Maps 大眾運輸估時：${formatDuration(state.googleEstimate.durationMinutes)}</strong><span>依起訖地與出發時間估算，與下方模擬班次分開呈現${state.googleEstimate.distanceMeters ? ` · 約 ${formatCurrency(Math.round(state.googleEstimate.distanceMeters))} 公尺` : ""}。</span>`;
+}
+
 function renderLegSummary(route) {
   return route.legs.map((leg) => `
     <div class="leg-summary-row">
@@ -292,6 +305,7 @@ function renderResults() {
   elements.emptyState.hidden = true;
   renderQuerySummary();
   renderProviderStatus();
+  renderGoogleEstimate();
   const ranked = getRankedResult();
   state.visibleRoutes = ranked.routes;
   state.rejected = ranked.rejected;
@@ -327,6 +341,7 @@ async function handleSearch(event) {
   try {
     const response = await searchTransitOptions(state.currentQuery);
     state.providerStatuses = response.providerStatuses;
+    state.googleEstimate = response.googleEstimate;
     state.routes = response.routes;
     state.serviceMessage = response.message;
     setLoading(false);
@@ -336,6 +351,7 @@ async function handleSearch(event) {
       elements.resultCount.textContent = "尚無示範路線";
       renderQuerySummary();
       renderProviderStatus();
+      renderGoogleEstimate();
       renderNoResults(response.message);
       return;
     }
@@ -458,7 +474,8 @@ function renderFavorites() {
       <article class="favorite-item" data-favorite-id="${escapeHtml(favorite.id)}"><div class="favorite-item-head"><div><strong>${escapeHtml(favorite.name)}</strong><p>${escapeHtml(favorite.query.origin)} → ${escapeHtml(favorite.query.destination)}${favorite.query.returnTrip ? `　來回：${escapeHtml(favorite.query.returnTrip.origin)} → ${escapeHtml(favorite.query.returnTrip.destination)}` : ""}<br />${escapeHtml(favorite.routeName || "常用路線")}</p></div></div>
       <div class="favorite-actions"><button type="button" data-favorite-action="load">編輯條件並搜尋</button><button type="button" data-favorite-action="rename">重新命名</button><button class="delete-action" type="button" data-favorite-action="delete">刪除</button></div></article>`).join("")}</div>`
     : '<div class="favorites-empty"><strong>還沒有收藏的路線</strong>搜尋後點選「收藏路線」，即可在這裡管理。</div>';
-  elements.favoritesContent.innerHTML = `${listMarkup}<div class="account-management"><span>登入中：${escapeHtml(state.user.email)}</span><button id="delete-demo-account" type="button">刪除示範帳號與收藏</button></div>`;
+  const deleteDemoButton = state.user.provider === "firebase-google" ? "" : '<button id="delete-demo-account" type="button">刪除示範帳號與收藏</button>';
+  elements.favoritesContent.innerHTML = `${listMarkup}<div class="account-management"><span>登入中：${escapeHtml(state.user.email)}</span>${deleteDemoButton}</div>`;
 }
 
 function openFavorites() {
@@ -569,7 +586,7 @@ function setupEvents() {
   elements.resultList.addEventListener("click", handleResultAction);
   elements.favoritesContent.addEventListener("click", handleFavoriteAction);
   elements.favoritesContent.addEventListener("click", (event) => {
-    if (event.target.id === "delete-demo-account" && state.user && window.confirm("刪除示範帳號及其所有常用路線？")) {
+    if (event.target.id === "delete-demo-account" && state.user && state.user.provider !== "firebase-google" && window.confirm("刪除示範帳號及其所有常用路線？")) {
       deleteUserFavorites(state.user.uid);
       signOut();
       state.user = null;
@@ -580,19 +597,30 @@ function setupEvents() {
     }
   });
   $("#open-favorites").addEventListener("click", openFavorites);
-  elements.accountButton.addEventListener("click", () => {
+  elements.accountButton.addEventListener("click", async () => {
     if (state.user) {
-      signOut();
+      await signOut();
       state.user = null;
       state.editingFavoriteId = null;
       renderAccount();
       showToast("已登出示範帳號。" );
     } else openAuthDialog();
   });
-  $("#google-sign-in").addEventListener("click", async () => {
-    const user = await signInWithGoogleDemo();
-    setUser(user);
-    showToast("已登入示範 Google 帳號。" );
+  $("#google-sign-in").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    elements.authError.textContent = "";
+    button.disabled = true;
+    try {
+      const user = await signInWithGoogle();
+      setUser(user);
+      showToast("已透過 Firebase 登入 Google 帳號。" );
+    } catch (error) {
+      elements.authError.textContent = error.code === "auth/unauthorized-domain"
+        ? "此網站網域尚未加入 Firebase 授權網域。"
+        : error.message || "Google 登入失敗，請稍後再試。";
+    } finally {
+      button.disabled = false;
+    }
   });
   elements.authForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -640,6 +668,13 @@ function initialize() {
   updateRankHint();
   renderAccount();
   setupEvents();
+  observeFirebaseAuth((user) => {
+    if (user) setUser(user);
+    else if (state.user?.provider === "firebase-google") {
+      state.user = null;
+      renderAccount();
+    }
+  });
 }
 
 initialize();

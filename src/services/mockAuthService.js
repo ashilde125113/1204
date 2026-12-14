@@ -1,3 +1,5 @@
+import { getFirebaseUser, signOutFirebase } from "./firebaseAuthService.js";
+
 const SESSION_KEY = "trip-planner-demo-session";
 
 function readSession() {
@@ -22,7 +24,7 @@ function validateEmail(email) {
 }
 
 export function getCurrentUser() {
-  return readSession();
+  return getFirebaseUser() || readSession();
 }
 
 export async function signInWithEmail(email, password, createAccount = false) {
@@ -46,7 +48,7 @@ export async function signInWithGoogleDemo() {
     uid: "demo-google-user",
     email: "traveller@example.test",
     displayName: "示範旅人",
-    provider: "google",
+    provider: "demo",
   });
 }
 
@@ -57,7 +59,8 @@ export async function sendPasswordResetDemo(email) {
   return { email: cleanedEmail, simulated: true };
 }
 
-export function signOut() {
+export async function signOut() {
+  await signOutFirebase();
   sessionStorage.removeItem(SESSION_KEY);
 }
 

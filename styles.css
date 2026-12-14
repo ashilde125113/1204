@@ -197,6 +197,8 @@ h1, h2, h3, p { margin-top: 0; }
 .mini-chip { border: 1px solid #e8ede8; background: #fafcf9; border-radius: 20px; padding: 3px 7px; color: #7d8a81; font-size: 9px; }
 .provider-status { display: flex; align-items: start; gap: 9px; margin: 12px 0 14px; padding: 10px 11px; background: #fff8ef; border: 1px solid #f4ead9; border-radius: 9px; color: #826d50; }
 .provider-status-icon { display: grid; place-items: center; flex: 0 0 16px; height: 16px; border: 1px solid #bd9d6c; border-radius: 50%; font-size: 9px; font-weight: 700; }
+.google-estimate { display: flex; flex-direction: column; gap: 3px; margin: 0 0 14px; padding: 11px 13px; border: 1px solid #d9e6dc; border-radius: 9px; background: #f4f8f4; color: #526659; font-size: 11px; line-height: 1.5; }
+.google-estimate strong { color: #294b36; font-size: 12px; }
 .provider-status-copy { min-width: 0; flex: 1; }
 .provider-status p { margin: 0; font-size: 9px; line-height: 1.55; }.provider-status strong { color: #6a593e; }
 .provider-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
