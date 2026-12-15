@@ -333,3 +333,4 @@ h1, h2, h3, p { margin-top: 0; }
 .field input,.field select,.rank-field select,.number-control button,.icon-close,.google-button,.favorite-actions button,.empty-state button,.text-action{background:#E9DBBD;color:#2F2926;border-color:#748EA1}
 .search-button,.text-action.primary,.brand-mark,.hero-ticket{background:#748EA1!important;border-color:#748EA1!important;color:#E9DBBD}
 .status-dot,.eyebrow-line,.return-dot,.route-badge.recommend,.toast.error{background:#B22026!important}
+.planner-card,.results-panel,.route-card,.app-dialog,.favorite-item{background:#E9DBBD!important;border-color:#DBBC97!important;color:#2F2926}
