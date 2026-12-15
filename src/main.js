@@ -69,7 +69,6 @@ const state = {
   visibleRoutes: [],
   rejected: [],
   providerStatuses: [],
-  googleEstimate: null,
   editingFavoriteId: null,
   pendingFavoriteRouteId: null,
   busy: false,
@@ -243,17 +242,6 @@ function renderProviderStatus() {
     <div class="provider-tags">${state.providerStatuses.map((item) => `<span class="provider-tag ${item.status === "demo" ? "is-demo" : "is-missing"}" title="${escapeHtml(item.mode)}：${escapeHtml(item.label)}">${escapeHtml(item.mode)}</span>`).join("")}</div></div>`;
 }
 
-function renderGoogleEstimate() {
-  const previous = document.querySelector("#google-estimate");
-  if (!previous) return;
-  if (!state.googleEstimate?.available) {
-    previous.hidden = true;
-    return;
-  }
-  previous.hidden = false;
-  previous.innerHTML = `<strong>Google Maps 大眾運輸估時：${formatDuration(state.googleEstimate.durationMinutes)}</strong><span>依起訖地與出發時間估算，與下方模擬班次分開呈現${state.googleEstimate.distanceMeters ? ` · 約 ${formatCurrency(Math.round(state.googleEstimate.distanceMeters))} 公尺` : ""}。</span>`;
-}
-
 function renderLegSummary(route) {
   return route.legs.map((leg) => `
     <div class="leg-summary-row">
@@ -305,7 +293,6 @@ function renderResults() {
   elements.emptyState.hidden = true;
   renderQuerySummary();
   renderProviderStatus();
-  renderGoogleEstimate();
   const ranked = getRankedResult();
   state.visibleRoutes = ranked.routes;
   state.rejected = ranked.rejected;
@@ -341,7 +328,6 @@ async function handleSearch(event) {
   try {
     const response = await searchTransitOptions(state.currentQuery);
     state.providerStatuses = response.providerStatuses;
-    state.googleEstimate = response.googleEstimate;
     state.routes = response.routes;
     state.serviceMessage = response.message;
     setLoading(false);
@@ -351,7 +337,6 @@ async function handleSearch(event) {
       elements.resultCount.textContent = "尚無示範路線";
       renderQuerySummary();
       renderProviderStatus();
-      renderGoogleEstimate();
       renderNoResults(response.message);
       return;
     }
