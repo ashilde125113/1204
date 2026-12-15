@@ -17,6 +17,15 @@
   --font: "DM Sans", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 }
 
+/* Palette requested for panels and controls */
+:root {
+  --panel-surface: #E9DBBD;
+  --panel-raised: #DBBC97;
+  --panel-blue: #748EA1;
+  --panel-ink: #2F2926;
+  --panel-accent: #B22026;
+}
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -47,6 +56,7 @@ a { color: inherit; }
   align-items: center; gap: 42px; background: rgba(255,255,255,.92); border-bottom: 1px solid #e9eee9;
   position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px);
 }
+.site-header { background: var(--panel-surface); border-bottom-color: var(--panel-raised); }
 .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; flex: 0 0 auto; }
 .brand-mark { width: 34px; height: 34px; display: flex; align-items: end; gap: 3px; padding: 7px; border-radius: 11px; background: var(--green); transform: rotate(-4deg); }
 .brand-mark span { display: block; width: 4px; border-radius: 4px; background: #f9f4e9; transform: skew(-18deg); }
@@ -87,12 +97,21 @@ h1, h2, h3, p { margin-top: 0; }
 .hero-ticket strong { display: block; font-size: 15px; line-height: 1.4; margin: 11px 0 8px; }
 .ticket-route { font-size: 8px; color: #d7e6dd; }.ticket-route i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); margin-right: 4px; }
 .demo-notice { min-height: 43px; margin: 0 0 22px; padding: 9px 13px; background: #fff6eb; border: 1px solid #f4e4cf; border-radius: 10px; display: flex; align-items: center; gap: 10px; color: #705f49; }
+.demo-notice { background: var(--panel-raised); border-color: var(--panel-blue); color: var(--panel-ink); }
 .demo-notice p { margin: 0; flex: 1; font-size: 11px; }.demo-notice strong { color: #5f4d38; }
 .notice-icon { display: grid; place-items: center; border: 1px solid #c59a67; color: #a0713f; border-radius: 50%; font-size: 10px; font-weight: 700; width: 17px; height: 17px; flex: 0 0 auto; }
 .notice-close { border: 0; background: transparent; cursor: pointer; font-size: 18px; color: #927f67; padding: 0 3px; }
 
 .workspace { display: grid; grid-template-columns: minmax(310px, 368px) minmax(0, 1fr); align-items: start; gap: 23px; }
 .planner-card, .results-panel { background: var(--card); border: 1px solid #e8ede8; border-radius: var(--radius); box-shadow: var(--shadow); }
+.planner-card, .results-panel, .route-card, .app-dialog, .favorite-item { background: var(--panel-surface); border-color: var(--panel-raised); color: var(--panel-ink); }
+.route-card:hover, .route-card.recommended-card { border-color: var(--panel-blue); }
+.trip-mode, .detail-summary, .empty-symbol { background: var(--panel-raised); }
+.mode-option.is-selected, .field input, .field select, .rank-field select, .number-control button, .icon-close, .google-button, .favorite-actions button, .empty-state button, .text-action { background-color: var(--panel-surface); }
+.search-button, .text-action.primary, .brand-mark, .hero-ticket { background-color: var(--panel-blue); border-color: var(--panel-blue); }
+.status-dot, .eyebrow-line, .return-dot, .route-badge.recommend { background-color: var(--panel-accent); }
+.site-header, .planner-card, .results-panel, .route-card, .app-dialog, .favorite-item { color: var(--panel-ink); }
+.demo-notice strong, .field, .section-heading h2, .results-topline h2, .route-name, .route-pricing strong { color: var(--panel-ink); }
 .planner-card { padding: 23px 22px 18px; }
 .section-heading { display: flex; justify-content: space-between; align-items: start; }
 .planner-heading { margin-bottom: 18px; }
@@ -307,3 +326,10 @@ h1, h2, h3, p { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Requested five-color palette for all visible panels */
+.site-header,.planner-card,.results-panel,.route-card,.app-dialog,.favorite-item{background:#E9DBBD!important;border-color:#DBBC97!important;color:#2F2926}
+.demo-notice,.trip-mode,.detail-summary,.empty-symbol{background:#DBBC97!important;color:#2F2926}
+.field input,.field select,.rank-field select,.number-control button,.icon-close,.google-button,.favorite-actions button,.empty-state button,.text-action{background:#E9DBBD;color:#2F2926;border-color:#748EA1}
+.search-button,.text-action.primary,.brand-mark,.hero-ticket{background:#748EA1!important;border-color:#748EA1!important;color:#E9DBBD}
+.status-dot,.eyebrow-line,.return-dot,.route-badge.recommend,.toast.error{background:#B22026!important}
